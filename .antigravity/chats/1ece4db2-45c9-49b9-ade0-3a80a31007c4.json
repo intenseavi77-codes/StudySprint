@@ -1,0 +1,21 @@
+{
+  "sessionId": "1ece4db2-45c9-49b9-ade0-3a80a31007c4",
+  "name": "Create a full-screen landing app that",
+  "createdAt": "2026-12-10T18:52:40.313Z",
+  "filename": "1ece4db2-45c9-49b9-ade0-3a80a31007c4.json",
+  "geminiStarted": false,
+  "messages": [
+    {
+      "id": "997c1d11-e218-42af-a452-b50ea2266351",
+      "role": "user",
+      "content": "I attached images: .antigravity/uploads/photo-1796928220-ec465d95.jpg, .antigravity/uploads/photo-1796928231-9b4f6c5a.jpg.\n\nCreate a full-screen landing app that overlays the main StudySprint dashboard.\nBuild a mobile-first, responsive web app called StudySprint with this given images of UI— Smart Study Planner with no login required and all data persisted in localStorage (pre-loaded with 4 realistic fictional sample study logs from the last 7 days so the dashboard isn't empty on first open, plus a \"Clear Sample Data\" button).\nBackground: Use the uploaded background video (bg.mp4) as a full-screen object-cover autoplay, muted, loop, playsInline background with a subtle dark vignette overlay.\n\nCenter Stack (Vertically & Horizontally Centered):\n\n1. The uploaded logo.png (84px × 84px, rounded-2xl, subtle drop shadow).\n\n2. Directly below it (18px gap), bold crisp white text: StudySprint (36px, tight tracking, clean sans-serif).\n\n3. Directly below the title (24px gap), a wide pill/capsule button (width: 240px, height: 48px, border-radius: 9999px) with a soft lime-green horizontal gradient (#9AE670 to #67C24C), subtle inner highlight border, and unbold dark-charcoal centered text: Get Started (16px, font-weight: 400, #111A10).\n\nClicking Get Started smoothly hides this welcome screen and opens the StudySprint Dashboard.     1. Weekly Goal & Dashboard:\nEditable Weekly Study Goal (hours) with a clean progress bar.\nTotal hours studied in the last 7 days (today + previous 6 days).\nWeakest Subject card based on the lowest recorded confidence rating (1–5).\nStudy Time per Subject bar/donut chart.\n2. Smart Alerts (Dynamic):\nAlert if any subject hasn't been studied in 3+ days (e.g., \"You haven't studied Science for 3 days. Time to revise it!\") that updates/disappears when a new session is logged.\nAlert calculating remaining hours needed to hit the weekly target (e.g., \"You're X hours short of this week's target.\").\n3. Log Study Session Form (F1) & Validation:\nFields: Date (default today, reject future/invalid dates), Subject, Minutes studied (positive integer > 0), Confidence rating (1–5 selector). Reject blank/invalid inputs with clear inline errors.\n4. Saved History, Filter/Search & Edit/Delete (F2, F3, F4):\nList all sessions newest-first.\nFilter by Subject, Date Range, or Search box.\nEdit and Delete buttons on every entry that immediately recalculate all dashboard metrics, chart, progress bar, and smart alerts.\nUse a clean, minimal dark/light friendly UI with large touch targets that works smoothly on both 375px phone screens and desktop.",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-10T18:52:46.403Z",
+      "sender": "ios",
+      "is_cancelled": false
+    }
+  ]
+}
