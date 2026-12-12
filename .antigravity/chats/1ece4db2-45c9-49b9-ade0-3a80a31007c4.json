@@ -40,6 +40,18 @@
       "created_at": "2026-12-12T18:12:39.061Z",
       "sender": "ios",
       "is_cancelled": false
+    },
+    {
+      "id": "cda345ba-f7b8-4a02-a16a-bec3302afc39",
+      "role": "agent",
+      "content": "Fixed the mobile portrait header overflow so all header controls—including the Dark/Light mode toggle button—stay 100% inside the viewport without horizontal clipping or scroll:\n\n### Changes\n- **[index.html](https://github.com/intenseavi77-codes/my-project-2/blob/main/index.html#L76-L84)**: Added `.sample-toggle-btn`, `aria-label`, and separate `.sample-label-full` (`Clear Sample Data`) / `.sample-label-short` (`Clear Sample`) spans inside `#clear-sample-btn`.\n- **[app.js](https://github.com/intenseavi77-codes/my-project-2/blob/main/app.js#L681-L697)**: Updated `renderSampleButton()` to sync both the full (`Clear Sample Data` / `Load Sample Data`) and compact (`Clear Sample` / `Load Sample`) labels along with `aria-label` and `dataset.mode`.\n- **[styles.css](https://github.com/intenseavi77-codes/my-project-2/blob/main/styles.css#L296-L407)**:\n  - Constrained `.topbar` / `.topbar-inner` to `width: 100%; max-width: 100%;`, added `flex-wrap: wrap`, tightened mobile padding (`10px 12px`) and gaps (`8px` / `6px`), and allowed `.brand-cluster` / `.brand-text` to shrink (`min-width: 0`) cleanly.\n  - Made the brand cluster compact on mobile (`.nav-logo-frame` `32px`, `.brand-name` `15px`, `.brand-sub` `10px`) with ellipsis overflow protection.\n  - Styled `.topbar-actions .sample-toggle-btn` as a compact pill (`min-height: 36px`, `padding: 0 10px`, `font-size: 12px`) displaying the shorter label below `480px`, and restored the full label and larger sizing at `@media (min-width: 480px)` and `@media (min-width: 640px)` ([styles.css](https://github.com/intenseavi77-codes/my-project-2/blob/main/styles.css#L1208-L1253)).\n\n### Verification\n- `node --test /home/agent/workspace/tests/app.test.js`: 7/7 tests passed.\n- `node -c /home/agent/workspace/app.js`: passed with no syntax errors.\n\nView the updated site here: https://antigravity.luch.dev/site/b93ce443-f1de-4d38-a448-d750269188b5/20a8d32ad9518f3fea06c223/",
+      "status": "completed",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": "44f7b4f5-fddb-41df-a2d3-6dafa45cdf39",
+      "created_at": "2026-12-12T18:14:15.717Z",
+      "sender": "macOS",
+      "is_cancelled": false
     }
   ]
 }
