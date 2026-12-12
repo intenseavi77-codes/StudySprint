@@ -297,6 +297,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 30;
+  width: 100%;
+  max-width: 100%;
   background: color-mix(in srgb, var(--bg-page) 86%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -304,22 +306,31 @@ body {
 }
 
 .topbar-inner {
+  width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.brand-cluster {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .brand-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
   background: none;
   border: none;
-  padding: 4px 6px 4px 2px;
+  padding: 4px 4px 4px 0;
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   cursor: pointer;
@@ -328,9 +339,9 @@ body {
 }
 
 .nav-logo-frame {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   overflow: hidden;
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
@@ -348,24 +359,51 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.15;
+  min-width: 0;
 }
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.topbar-actions .sample-toggle-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+}
+
+.sample-label-full {
+  display: none;
+}
+
+.sample-label-short {
+  display: inline;
 }
 
 /* ==========================================================================
@@ -1167,7 +1205,52 @@ body {
    Responsive Breakpoints (375px mobile -> tablet -> desktop)
    ========================================================================== */
 
+@media (min-width: 480px) {
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .topbar-actions .sample-toggle-btn {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+  }
+
+  .sample-label-full {
+    display: inline;
+  }
+
+  .sample-label-short {
+    display: none;
+  }
+}
+
 @media (min-width: 640px) {
+  .topbar-inner {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .brand-btn {
+    gap: 10px;
+    padding: 4px 6px 4px 2px;
+  }
+
+  .nav-logo-frame {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .brand-name {
+    font-size: 17px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+  }
+
   .main-content {
     padding: 22px 24px;
     gap: 20px;

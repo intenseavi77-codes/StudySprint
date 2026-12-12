@@ -682,13 +682,18 @@
       var hasSamples = state.sessions.some(function (s) {
         return Boolean(s.isSample);
       });
-      if (hasSamples) {
-        els.clearSampleBtn.textContent = 'Clear Sample Data';
-        els.clearSampleBtn.dataset.mode = 'clear';
+      var fullText = hasSamples ? 'Clear Sample Data' : 'Load Sample Data';
+      var shortText = hasSamples ? 'Clear Sample' : 'Load Sample';
+      var fullEl = els.clearSampleBtn.querySelector('.sample-label-full');
+      var shortEl = els.clearSampleBtn.querySelector('.sample-label-short');
+      if (fullEl && shortEl) {
+        fullEl.textContent = fullText;
+        shortEl.textContent = shortText;
       } else {
-        els.clearSampleBtn.textContent = 'Load Sample Data';
-        els.clearSampleBtn.dataset.mode = 'restore';
+        els.clearSampleBtn.textContent = fullText;
       }
+      els.clearSampleBtn.setAttribute('aria-label', fullText);
+      els.clearSampleBtn.dataset.mode = hasSamples ? 'clear' : 'restore';
     }
 
     function renderAlerts(alerts) {
