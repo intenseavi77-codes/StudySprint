@@ -463,6 +463,7 @@
       weeklyGoal: DEFAULT_WEEKLY_GOAL,
       theme: 'dark',
       chartMode: 'donut',
+      activeTab: 'dashboard',
       filters: {
         search: '',
         subject: 'ALL',
@@ -488,6 +489,12 @@
       themeIconMoon: document.getElementById('theme-icon-moon'),
 
       smartAlertsList: document.getElementById('smart-alerts-list'),
+      alertsCountBadge: document.getElementById('alerts-count-badge'),
+      alertsStaleEmpty: document.getElementById('alerts-stale-empty'),
+      tabBtns: document.querySelectorAll('.nav-tab-btn'),
+      tabPanels: document.querySelectorAll('.tab-panel'),
+      navNotifBtn: document.getElementById('tab-btn-notification'),
+      navNotifBadge: document.getElementById('nav-notif-badge'),
 
       goalProgressValue: document.getElementById('goal-progress-value'),
       goalPercentBadge: document.getElementById('goal-percent-badge'),
@@ -696,7 +703,72 @@
       els.clearSampleBtn.dataset.mode = hasSamples ? 'clear' : 'restore';
     }
 
+    function setActiveTab(tabName) {
+      var validTabs = {
+        dashboard: true,
+        add: true,
+        history: true,
+        notification: true
+      };
+      var target = validTabs[tabName] ? tabName : 'dashboard';
+      state.activeTab = target;
+
+      els.tabBtns.forEach(function (btn) {
+        var isMatch = btn.getAttribute('data-tab') === target;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+
+      els.tabPanels.forEach(function (panel) {
+        var isMatch = panel.getAttribute('data-tab-panel') === target;
+        panel.classList.toggle('hidden', !isMatch);
+      });
+
+      if (typeof window !== 'undefined' && window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    }
+
     function renderAlerts(alerts) {
+      var staleCount = alerts.filter(function (alert) {
+        return alert.kind === 'stale-subject';
+      }).length;
+
+      if (els.navNotifBadge) {
+        if (staleCount > 0) {
+          els.navNotifBadge.textContent = String(staleCount);
+          els.navNotifBadge.classList.remove('hidden');
+        } else {
+          els.navNotifBadge.textContent = '0';
+          els.navNotifBadge.classList.add('hidden');
+        }
+      }
+
+      if (els.navNotifBtn) {
+        els.navNotifBtn.setAttribute(
+          'aria-label',
+          staleCount > 0
+            ? 'Notification (' + staleCount + ' active log alerts)'
+            : 'Notification'
+        );
+      }
+
+      if (els.alertsCountBadge) {
+        els.alertsCountBadge.textContent = String(staleCount);
+      }
+
+      if (els.alertsStaleEmpty) {
+        if (staleCount === 0) {
+          els.alertsStaleEmpty.textContent =
+            state.sessions.length === 0
+              ? 'No study logs yet. Add a session to start tracking subject reminders.'
+              : 'All subjects have been studied recently. No overdue subject alerts.';
+          els.alertsStaleEmpty.classList.remove('hidden');
+        } else {
+          els.alertsStaleEmpty.classList.add('hidden');
+        }
+      }
+
       els.smartAlertsList.innerHTML = '';
       alerts.forEach(function (alert) {
         var banner = document.createElement('div');
@@ -1080,6 +1152,7 @@
     }
 
     function prefillSubjectForm(subjectName) {
+      setActiveTab('add');
       els.sessionSubject.value = subjectName;
       clearFieldError(els.sessionSubject, els.errorSubject);
       els.sessionDate.value = formatLocalDate(new Date());
@@ -1421,6 +1494,12 @@
           closeEditModal();
         }
       });
+
+      els.tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setActiveTab(btn.getAttribute('data-tab'));
+        });
+      });
     }
 
     // Boot
@@ -1429,6 +1508,7 @@
     var todayStr = formatLocalDate(new Date());
     els.sessionDate.value = todayStr;
     els.sessionDate.max = todayStr;
+    setActiveTab(state.activeTab);
     bindEvents();
     renderAll();
   }

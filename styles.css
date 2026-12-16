@@ -537,10 +537,27 @@ body {
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.tab-panel--centered {
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.alerts-empty-note {
+  margin: 0 0 12px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .card {
@@ -1174,7 +1191,7 @@ body {
 .toast-container {
   position: fixed;
   left: 50%;
-  bottom: 20px;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 90;
   background: var(--bg-elevated);
@@ -1199,6 +1216,172 @@ body {
   font-size: 13px;
   cursor: pointer;
   padding: 4px 6px;
+}
+
+/* ==========================================================================
+   Glassmorphic Navigation Tab Bar (Mobile Bottom -> Desktop Left Rail)
+   ========================================================================== */
+
+.app-tab-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(calc(100vw - 20px), 420px);
+  padding: 6px;
+  border-radius: 9999px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, rgba(22, 34, 27, 0.84) 0%, rgba(11, 18, 14, 0.92) 100%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.nav-tab-btn {
+  position: relative;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(235, 244, 238, 0.72);
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-tab-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-tab-btn:active {
+  transform: scale(0.96);
+}
+
+.nav-tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nav-tab-btn.is-active {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #9AE670;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.nav-tab-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-tab-svg {
+  display: block;
+}
+
+.nav-tab-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Light green "+" button style with bold black "+" symbol */
+.nav-add-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #C3F79E 0%, #8CE864 55%, #67C24C 100%);
+  color: #090E0A;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.65),
+    0 4px 12px rgba(126, 217, 87, 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.nav-add-svg {
+  display: block;
+  stroke: #090E0A;
+}
+
+.nav-tab-btn--add {
+  color: rgba(235, 244, 238, 0.88);
+}
+
+.nav-tab-btn--add:hover .nav-add-circle {
+  filter: brightness(1.05);
+  transform: scale(1.05);
+}
+
+.nav-tab-btn--add.is-active .nav-add-circle {
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.75),
+    0 0 0 2px rgba(154, 230, 112, 0.4),
+    0 6px 16px rgba(126, 217, 87, 0.55);
+}
+
+/* Notification Bell Red Numbered Badge */
+.nav-notif-wrap {
+  position: relative;
+}
+
+.nav-notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #FF3B5C 0%, #E11D48 100%);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #0E1812;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.55);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+@media (max-width: 359px) {
+  .nav-tab-label {
+    font-size: 9.5px;
+  }
 }
 
 /* ==========================================================================
@@ -1252,7 +1435,7 @@ body {
   }
 
   .main-content {
-    padding: 22px 24px;
+    padding: 22px 24px calc(108px + env(safe-area-inset-bottom, 0px));
     gap: 20px;
   }
 
@@ -1299,14 +1482,79 @@ body {
   .chart-card {
     grid-column: span 3;
   }
+}
 
-  .workspace-grid {
-    grid-template-columns: 380px 1fr;
-    gap: 20px;
+/* Computer / Desktop Landscape: Sleek Left Vertical Glassmorphic Rail */
+@media (min-width: 900px) and (orientation: landscape) {
+  .main-content {
+    max-width: 1276px;
+    padding: 24px 28px 36px 124px;
   }
 
-  .form-card {
-    position: sticky;
-    top: 84px;
+  .toast-container {
+    bottom: 24px;
+  }
+
+  .app-tab-bar {
+    left: 18px;
+    top: calc(50% + 28px);
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 86px;
+    max-height: calc(100vh - 88px);
+    padding: 12px 8px;
+    border-radius: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, rgba(20, 62, 43, 0.8) 0%, rgba(11, 34, 24, 0.9) 100%);
+    border: 1px solid rgba(154, 230, 112, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 18px 44px rgba(0, 0, 0, 0.34);
+  }
+
+  .nav-tab-btn {
+    width: 70px;
+    min-height: 62px;
+    padding: 8px 4px;
+    border-radius: 24px;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(243, 248, 244, 0.88);
+  }
+
+  .nav-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+  }
+
+  .nav-tab-btn.is-active {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: #FFFFFF;
+    color: #0D2418;
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.28),
+      0 0 0 1px rgba(255, 255, 255, 0.4);
+  }
+
+  .nav-tab-btn--add.is-active {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: #FFFFFF;
+    color: #0D2418;
+  }
+
+  .nav-add-circle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .nav-tab-label {
+    font-size: 10px;
   }
 }
