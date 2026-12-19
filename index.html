@@ -638,6 +638,26 @@
         <span class="nav-tab-label">Notification</span>
       </button>
     </nav>
+
+    <!-- Floating AI Coach Pill Button -->
+    <button
+      type="button"
+      id="ai-coach-fab"
+      class="ai-coach-fab"
+      aria-haspopup="dialog"
+      aria-controls="ai-coach-backdrop"
+      aria-label="Open AI Study Coach"
+    >
+      <span class="ai-coach-fab-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="24" height="24" fill="none">
+          <circle cx="20" cy="20" r="19" fill="#FFFFFF" />
+          <circle cx="20" cy="20" r="12.5" fill="#070B09" />
+          <rect x="13.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+          <rect x="18.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+        </svg>
+      </span>
+      <span class="ai-coach-fab-label">AI Coach</span>
+    </button>
   </div>
 
   <!-- Edit Session Modal (F4) -->
@@ -1077,6 +1097,242 @@
       </div>
     </div>
   </section>
+
+  <!-- AI Study Coach Modal -->
+  <div
+    id="ai-coach-backdrop"
+    class="modal-backdrop coach-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="coach-modal-title"
+  >
+    <div class="coach-modal-card" id="coach-modal-card">
+      <!-- Intro View (Matches Reference Structure — No "Maybe later") -->
+      <div id="coach-view-intro" class="coach-view coach-view--intro">
+        <button
+          type="button"
+          class="coach-close-btn"
+          data-coach-close
+          aria-label="Close AI Study Coach"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="coach-intro-head">
+          <div class="coach-intro-avatar" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+              <circle cx="20" cy="20" r="19" fill="#FFFFFF" />
+              <circle cx="20" cy="20" r="12.5" fill="#070B09" />
+              <rect x="13.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+              <rect x="18.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <h2 id="coach-modal-title" class="coach-intro-title">
+            Meet your StudySprint<br />AI Study Coach
+          </h2>
+        </div>
+
+        <div class="coach-divider" aria-hidden="true"></div>
+
+        <div class="coach-feature-list">
+          <div class="coach-feature-row">
+            <div class="coach-feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3v3.2a.8.8 0 0 0 1.33.6L12.6 18H20a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-9.5 9.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm4.5 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z" />
+              </svg>
+            </div>
+            <div class="coach-feature-copy">
+              <h3 class="coach-feature-title">Smart Study Insights</h3>
+              <p class="coach-feature-desc">
+                Instant breakdown of subjects, goals, streak, weakest topics, and exam countdown.
+              </p>
+            </div>
+          </div>
+
+          <div class="coach-feature-row">
+            <div class="coach-feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-3.2 8a1.3 1.3 0 1 1-1.3 1.3A1.3 1.3 0 0 1 8.8 10Zm6.4 0a1.3 1.3 0 1 1-1.3 1.3 1.3 1.3 0 0 1 1.3-1.3Zm-3.2 7.5a5.6 5.6 0 0 1-4.8-2.75.9.9 0 0 1 1.55-.92 3.8 3.8 0 0 0 6.5 0 .9.9 0 0 1 1.55.92A5.6 5.6 0 0 1 12 17.5Z" />
+              </svg>
+            </div>
+            <div class="coach-feature-copy">
+              <h3 class="coach-feature-title">English &amp; Hinglish Mentor</h3>
+              <p class="coach-feature-desc">
+                Warm student coaching, personalized plans, and single-prompt session logging.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="coach-divider" aria-hidden="true"></div>
+
+        <p class="coach-intro-note">
+          Runs 100% locally in your browser using your StudySprint data. No external API keys required.
+        </p>
+
+        <button type="button" id="coach-start-btn" class="coach-cta-btn">
+          Start chatting
+        </button>
+      </div>
+
+      <!-- Nickname Onboarding View -->
+      <div id="coach-view-nickname" class="coach-view coach-view--nickname hidden">
+        <div class="coach-subview-topbar">
+          <button
+            type="button"
+            id="coach-nickname-back-btn"
+            class="coach-icon-btn"
+            aria-label="Back"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="coach-icon-btn"
+            data-coach-close
+            aria-label="Close AI Study Coach"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="coach-nickname-body">
+          <div class="coach-intro-avatar coach-intro-avatar--glow" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="42" height="42" fill="none">
+              <circle cx="20" cy="20" r="19" fill="#FFFFFF" />
+              <circle cx="20" cy="20" r="12.5" fill="#070B09" />
+              <rect x="13.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+              <rect x="18.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+            </svg>
+          </div>
+
+          <h2 class="coach-nickname-title">What should I call you?</h2>
+          <p class="coach-nickname-sub">
+            Enter your nickname so I can greet you properly in Indian Standard Time (IST) and cheer you on!
+          </p>
+
+          <form id="coach-nickname-form" class="coach-nickname-form" novalidate>
+            <label for="coach-nickname-input" class="sr-only">Your nickname</label>
+            <input
+              id="coach-nickname-input"
+              type="text"
+              class="input coach-nickname-input"
+              placeholder="e.g. Aarav, Priya, Champ..."
+              maxlength="30"
+              autocomplete="given-name"
+              required
+            />
+            <p id="coach-nickname-error" class="inline-error hidden" role="alert"></p>
+            <button type="submit" class="coach-cta-btn">
+              Start my coaching
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Chat View -->
+      <div id="coach-view-chat" class="coach-view coach-view--chat hidden">
+        <header class="coach-chat-header">
+          <div class="coach-chat-identity">
+            <span class="coach-chat-avatar" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="28" height="28" fill="none">
+                <circle cx="20" cy="20" r="19" fill="#FFFFFF" />
+                <circle cx="20" cy="20" r="12.5" fill="#070B09" />
+                <rect x="13.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+                <rect x="18.2" y="16.2" width="2.6" height="6.8" rx="1.3" fill="#FFFFFF" />
+              </svg>
+            </span>
+            <div class="coach-chat-meta">
+              <div class="coach-chat-title-row">
+                <span class="coach-chat-name">AI Coach</span>
+                <span id="coach-ist-badge" class="coach-ist-badge" title="Indian Standard Time (Asia/Kolkata)">IST</span>
+              </div>
+              <button
+                type="button"
+                id="coach-edit-nickname-btn"
+                class="coach-nickname-chip"
+                title="Change nickname"
+              >
+                <span id="coach-active-nickname">Champ</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="coach-chat-controls">
+            <div
+              id="coach-lang-toggle"
+              class="coach-lang-toggle"
+              role="group"
+              aria-label="Coach language"
+            >
+              <button type="button" class="coach-lang-btn is-active" data-coach-lang="en">
+                English
+              </button>
+              <button type="button" class="coach-lang-btn" data-coach-lang="hi">
+                Hinglish
+              </button>
+            </div>
+            <button
+              type="button"
+              class="coach-icon-btn"
+              data-coach-close
+              aria-label="Close AI Study Coach"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="coach-messages" class="coach-messages" role="log" aria-live="polite" aria-label="AI Coach conversation"></div>
+
+        <div class="coach-composer-area">
+          <div id="coach-quick-chips" class="coach-quick-chips" role="group" aria-label="Quick coach prompts"></div>
+
+          <form id="coach-chat-form" class="coach-chat-form" novalidate>
+            <label for="coach-chat-input" class="sr-only">Message AI Coach</label>
+            <input
+              id="coach-chat-input"
+              type="text"
+              class="coach-chat-input"
+              placeholder="Ask about your progress or log a session..."
+              autocomplete="off"
+              maxlength="400"
+            />
+            <button
+              type="submit"
+              id="coach-send-btn"
+              class="coach-send-btn"
+              aria-label="Send message"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </button>
+          </form>
+
+          <p id="coach-format-hint" class="coach-format-hint">
+            Log format: Date / Subject Name / Minutes / Confidence (1–5)
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Banner -->
   <div id="toast-container" class="toast-container hidden" role="status" aria-live="polite">

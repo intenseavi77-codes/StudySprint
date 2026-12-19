@@ -172,6 +172,18 @@
       "created_at": "2026-12-19T11:09:18.536Z",
       "sender": "ios",
       "is_cancelled": false
+    },
+    {
+      "id": "2e64e8b3-e246-42f4-8530-0d481bb5a46c",
+      "role": "user",
+      "content": "I attached images: .antigravity/uploads/photo-1797721397-8514a0f3.jpg, .antigravity/uploads/photo-1797721398-1f78486c.jpg, .antigravity/uploads/photo-1797721413-8578c3a0.jpg.\n\nAdd the \"AI Study Coach\" feature to StudySprint for the IAIB AI Buildathon while keeping all existing features, charts, Exam Countdown, Focus Timer, 7-Day Streak, 4-tab navigation bar (Dashboard, Add, History, Notification with badge), CRUD/filters, theme toggle, localStorage persistence, and mobile/desktop responsiveness completely intact. Reference `1000147594.jpg` for the existing dark-green UI theme, `1000147592.png` for the \"AI Coach\" pill button style, and `1000147549.jpg` for the AI pop-up modal structure.\n\n1. Floating \"AI Coach\" Button:\n   - Add a compact, smaller version of the glowing pill button from `1000147592.png` fixed at the bottom-right, positioned cleanly ABOVE the bottom tab bar on mobile (and non-overlapping on desktop/landscape), without covering content or clipping.\n\n2. AI Pop-up Modal (Green Theme):\n   - Clicking \"AI Coach\" opens a dark-green glassmorphic pop-up modal matching `1000147549.jpg` (with StudySprint green accents and NO \"Maybe later\" option; keep a clean close/X button).\n   - Include a \"Start chatting\" CTA. When clicked, first ask the user for their Nickname (and persist it in localStorage).\n   - Once the nickname is entered, open the chat view and greet them using Indian Standard Time (IST / Asia/Kolkata): Good Morning, Good Afternoon, Good Evening, or Good Night.\n\n3. Personality, Language & Local Intelligence (No External API Keys):\n   - Run 100% locally in the browser with no external API keys.\n   - Give the coach a warm, magnetic, energetic student-mentor personality supporting English and Hindi (Hinglish), with an 'English' / 'Hinglish' toggle plus automatic language matching on user messages.\n   - Use encouraging, relatable phrasing (e.g., 'Hey champ! Let’s turn your weakest subject into your superpower today!' or 'Arre wah! Your 3-day streak is fire—bas thoda Science par focus karte hain!').\n   - Dynamically read actual StudySprint data from localStorage/state (Study Time per Subject, Weekly Study Goal & gap, Last 7 Days hours, Weakest Subject & confidence rating, Streak, and Exam Countdown) to answer questions and give personalized revision plans.\n\n4. Single-Prompt Session Logging & Command Validation:\n   - Allow logging a new or existing study session via the exact command format:\n     \"Date / Subject Name / Minutes Studied / Confidence Rating out of 5\"\n     (also accept slash/delimiter variations cleanly if needed, while validating date, non-empty subject, positive minutes, and rating 1–5).\n   - On any invalid, malformed, or out-of-range input, respond strictly with: \"Error, Invalid Command Executed\".\n\n5. Homework / Out-of-Scope Guardrail:\n   - If the user asks homework/academic Q&A or anything outside StudySprint coaching & logging, reply: \"I can't able to answer it, please use Google or any others AI like Chat GPT, Gemini, Claude etc.\"\n\n6. Chat Controls:\n   - Include quick-tap friendly prompt chips (e.g., summary, weakest subject, weekly goal gap, log command example) and a custom text input box.",
+      "status": "pending",
+      "model": "gemini-helium-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-19T23:03:40.174Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
