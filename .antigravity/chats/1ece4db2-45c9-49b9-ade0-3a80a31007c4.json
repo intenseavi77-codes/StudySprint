@@ -112,6 +112,18 @@
       "created_at": "2026-12-16T04:12:30.485Z",
       "sender": "ios",
       "is_cancelled": false
+    },
+    {
+      "id": "8d96372f-1ac8-4ef6-b678-1b9844612a47",
+      "role": "user",
+      "content": "I attached images: .antigravity/uploads/photo-1797677292-27ea7784.jpg, .antigravity/uploads/photo-1797677292-9ec705b9.jpg, .antigravity/uploads/photo-1797677292-d793570e.jpg, .antigravity/uploads/photo-1797677292-801188b9.jpg, .antigravity/uploads/photo-1797677292-a7207959.jpg.\n\nAdd three new features to StudySprint while keeping the current UI, header, theme toggle, 4-tab navigation bar (Dashboard, Add, History, Notification with badge), Weekly Study Goal, Last 7 Days, Weakest Subject, CRUD/filters, localStorage persistence, and mobile/desktop responsiveness completely intact. Reference `1000147483.jpg` for the existing layout and dark-green glassmorphic styling, `1000146565.jpg` for the top square cards, `1000146552.jpg` for the 7-day Streak card, `1000146536.jpg` for the Exam Countdown flip timer UI, and `1000146569.png` for the Focus Timer screen UI.\n\nPlacement & Order inside the Dashboard view:\n1. Directly ABOVE the \"Study Time per Subject\" section, add a 2-column side-by-side row containing:\n   - \"Exam Countdown\" card: Match the rounded green square UI style from `1000146565.jpg` (alarm clock graphic + \"Exam Countdown\" label + quick remaining days preview).\n     * Interactive behavior on click: Open a modal/drawer/view with a live flip-timer animation inspired by `1000146536.jpg` showing DAYS, HOURS, MINUTES, and SECONDS (plus remaining days summary text below). Below the flip timer, provide a customization interface (exam name, target date & time, save/reset) persisted to localStorage.\n   - \"Focus Timer\" card: Match the rounded green square UI style from `1000146565.jpg` (hourglass graphic + \"Focus Timer\" label).\n     * Interactive behavior on click: Open a full/focused session screen inspired by `1000146569.png` (dark-green ambient glow, large glowing countdown digits, session indicator, reset/pause-resume/controls). Below the timer, include a customization interface (duration presets like 25m/45m/60m, custom minutes, subject/session label, start/set button). Once set and started, run a live countdown ticking every second until it reaches 00:00 (using timestamp/delta calculation so it stays accurate), with completion alert/sound/notification and an optional button to save completed minutes into Study Logs.\n2. Directly BELOW the \"Exam Countdown\" and \"Focus Timer\" row (and still ABOVE \"Study Time per Subject\"), add the 7-day Streak card:\n   - Match the dark rounded card UI style from `1000146552.jpg` (red/pink flame icon, \"STREAK\", numeric day count + \"DAYS\", divider line, and Mon–Sun row with green checkmarks for completed days, a green ring for today in progress, and dark circles for remaining/unlogged days).\n   - Compute streak and Mon–Sun states dynamically from existing study logs in localStorage (with a clean fallback when sample data is active).\n\nKeep all existing card borders, horizontal padding, and zero-clipping rules on both mobile portrait and desktop landscape.",
+      "status": "pending",
+      "model": "gemini-helium-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-19T10:48:42.859Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }

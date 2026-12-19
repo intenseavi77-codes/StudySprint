@@ -5,10 +5,15 @@
     SESSIONS: 'studysprint_sessions_v1',
     GOAL: 'studysprint_goal_v1',
     THEME: 'studysprint_theme_v1',
-    SEEDED: 'studysprint_seeded_v1'
+    SEEDED: 'studysprint_seeded_v1',
+    EXAM: 'studysprint_exam_v1',
+    FOCUS: 'studysprint_focus_v1'
   };
 
   var DEFAULT_WEEKLY_GOAL = 10;
+  var DEFAULT_EXAM_NAME = 'Board Exams';
+  var DEFAULT_FOCUS_MINUTES = 25;
+  var WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var CHART_COLORS = [
     '#7ED957',
     '#38BDF8',
@@ -452,6 +457,194 @@
   }
 
   /* ========================================================================
+     Streak, Exam Countdown & Focus Timer Helpers (Pure)
+     ======================================================================== */
+
+  function computeStreak(sessions, todayStr) {
+    var today = todayStr || formatLocalDate(new Date());
+    var minutesByDate = {};
+
+    for (var i = 0; i < sessions.length; i++) {
+      var s = sessions[i];
+      if (!s || typeof s.date !== 'string' || !parseLocalDate(s.date)) continue;
+      minutesByDate[s.date] = (minutesByDate[s.date] || 0) + (Number(s.minutes) || 0);
+    }
+
+    var todayMinutes = minutesByDate[today] || 0;
+    var todayCompleted = todayMinutes > 0;
+
+    // Count consecutive logged days ending at today (if logged today)
+    // or ending at yesterday (so streak isn't broken before today finishes)
+    var cursor = todayCompleted ? today : shiftLocalDate(today, -1);
+    var streakCount = 0;
+    while (cursor && minutesByDate[cursor] > 0) {
+      streakCount += 1;
+      cursor = shiftLocalDate(cursor, -1);
+    }
+
+    // Build Mon-Sun row for the calendar week containing today
+    var tp = parseLocalDate(today);
+    var todayDateObj = tp ? new Date(tp.year, tp.month - 1, tp.day) : new Date();
+    var mondayOffset = (todayDateObj.getDay() + 6) % 7; // Mon=0 ... Sun=6
+    var mondayStr = shiftLocalDate(today, -mondayOffset);
+
+    var weekDays = [];
+    for (var d = 0; d < 7; d++) {
+      var dateStr = shiftLocalDate(mondayStr, d);
+      var mins = minutesByDate[dateStr] || 0;
+      var status = 'missed';
+      if (mins > 0) {
+        status = 'completed';
+      } else if (dateStr === today) {
+        status = 'today-in-progress';
+      } else if (dateStr > today) {
+        status = 'upcoming';
+      }
+      weekDays.push({
+        label: WEEKDAY_LABELS[d],
+        date: dateStr,
+        status: status,
+        minutes: mins,
+        isToday: dateStr === today
+      });
+    }
+
+    return {
+      streakCount: streakCount,
+      todayCompleted: todayCompleted,
+      todayMinutes: todayMinutes,
+      weekDays: weekDays
+    };
+  }
+
+  function createDefaultExam(todayStr) {
+    var base = todayStr || formatLocalDate(new Date());
+    var targetDateStr = shiftLocalDate(base, 14);
+    return {
+      name: DEFAULT_EXAM_NAME,
+      targetDateTime: targetDateStr + 'T09:00'
+    };
+  }
+
+  function parseLocalDateTime(dateTimeStr) {
+    if (typeof dateTimeStr !== 'string') return NaN;
+    var match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(
+      dateTimeStr.trim()
+    );
+    if (!match) return NaN;
+    var y = Number(match[1]);
+    var m = Number(match[2]);
+    var d = Number(match[3]);
+    var hh = Number(match[4]);
+    var mm = Number(match[5]);
+    var ss = match[6] ? Number(match[6]) : 0;
+    var dt = new Date(y, m - 1, d, hh, mm, ss);
+    if (
+      dt.getFullYear() !== y ||
+      dt.getMonth() !== m - 1 ||
+      dt.getDate() !== d ||
+      dt.getHours() !== hh ||
+      dt.getMinutes() !== mm
+    ) {
+      return NaN;
+    }
+    return dt.getTime();
+  }
+
+  function validateExamInput(nameVal, dateTimeVal) {
+    var cleanName = typeof nameVal === 'string' ? nameVal.trim() : '';
+    if (!cleanName) {
+      return { valid: false, error: 'Please enter an exam name.' };
+    }
+    if (cleanName.length > 60) {
+      return { valid: false, error: 'Exam name must be 60 characters or fewer.' };
+    }
+    var targetMs = parseLocalDateTime(dateTimeVal);
+    if (!Number.isFinite(targetMs)) {
+      return { valid: false, error: 'Please choose a valid target date and time.' };
+    }
+    return {
+      valid: true,
+      cleaned: {
+        name: cleanName,
+        targetDateTime: dateTimeVal.trim().slice(0, 16)
+      },
+      targetMs: targetMs
+    };
+  }
+
+  function computeExamCountdown(targetMs, nowMs) {
+    var now = Number.isFinite(nowMs) ? nowMs : Date.now();
+    var target = Number.isFinite(targetMs) ? targetMs : now;
+    var diff = Math.max(0, target - now);
+    var totalSeconds = Math.floor(diff / 1000);
+    var days = Math.floor(totalSeconds / 86400);
+    var hours = Math.floor((totalSeconds % 86400) / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+
+    return {
+      reached: diff <= 0,
+      remainingMs: diff,
+      days: days,
+      hours: hours,
+      minutes: minutes,
+      seconds: seconds,
+      formatted: {
+        days: pad2(days),
+        hours: pad2(hours),
+        minutes: pad2(minutes),
+        seconds: pad2(seconds)
+      }
+    };
+  }
+
+  function formatTimerClock(remainingMs) {
+    var totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+    var mins = Math.floor(totalSeconds / 60);
+    var secs = totalSeconds % 60;
+    return pad2(mins) + ':' + pad2(secs);
+  }
+
+  function computeFocusRemainingMs(focusState, nowMs) {
+    if (!focusState) return DEFAULT_FOCUS_MINUTES * 60000;
+    if (focusState.status === 'running' && Number.isFinite(focusState.endTimeMs)) {
+      var now = Number.isFinite(nowMs) ? nowMs : Date.now();
+      return Math.max(0, focusState.endTimeMs - now);
+    }
+    return Math.max(0, Number(focusState.remainingMs) || 0);
+  }
+
+  function validateFocusInput(minutesRaw, subjectRaw, roundsRaw) {
+    var mStr = String(minutesRaw === undefined || minutesRaw === null ? '' : minutesRaw).trim();
+    if (!/^\d+$/.test(mStr)) {
+      return { valid: false, error: 'Duration must be a positive whole number of minutes.' };
+    }
+    var mins = Number(mStr);
+    if (mins < 1 || mins > 240) {
+      return { valid: false, error: 'Duration must be between 1 and 240 minutes.' };
+    }
+    var subj = typeof subjectRaw === 'string' ? subjectRaw.trim() : '';
+    if (!subj) {
+      subj = 'Deep Work';
+    } else if (subj.length > 60) {
+      return { valid: false, error: 'Label must be 60 characters or fewer.' };
+    }
+    var rounds = Number(roundsRaw);
+    if (!Number.isInteger(rounds) || rounds < 1 || rounds > 4) {
+      rounds = 1;
+    }
+    return {
+      valid: true,
+      cleaned: {
+        minutes: mins,
+        subject: subj,
+        totalRounds: rounds
+      }
+    };
+  }
+
+  /* ========================================================================
      Browser Application Controller
      ======================================================================== */
 
@@ -474,7 +667,24 @@
       selectedConfidence: null,
       editConfidence: null,
       lastDeleted: null,
-      toastTimer: null
+      toastTimer: null,
+      exam: null,
+      examIntervalId: null,
+      lastFlipValues: { days: null, hours: null, minutes: null, seconds: null },
+      flipCleanupTimers: {},
+      focus: {
+        durationMinutes: DEFAULT_FOCUS_MINUTES,
+        remainingMs: DEFAULT_FOCUS_MINUTES * 60000,
+        endTimeMs: null,
+        status: 'idle', // 'idle' | 'running' | 'paused' | 'completed'
+        subject: 'Deep Work',
+        currentRound: 1,
+        totalRounds: 2,
+        soundEnabled: true,
+        completedSaved: false,
+        completeConfidence: 4
+      },
+      focusIntervalId: null
     };
 
     // DOM Elements
@@ -562,7 +772,65 @@
 
       toastContainer: document.getElementById('toast-container'),
       toastMessage: document.getElementById('toast-message'),
-      toastActionBtn: document.getElementById('toast-action-btn')
+      toastActionBtn: document.getElementById('toast-action-btn'),
+
+      // Quick Tools & Streak
+      examCountdownCard: document.getElementById('exam-countdown-card'),
+      examCardDays: document.getElementById('exam-card-days'),
+      examCardSub: document.getElementById('exam-card-sub'),
+      examCardName: document.getElementById('exam-card-name'),
+      focusTimerCard: document.getElementById('focus-timer-card'),
+      focusCardTime: document.getElementById('focus-card-time'),
+      focusCardStartBtn: document.getElementById('focus-card-start-btn'),
+      streakCountValue: document.getElementById('streak-count-value'),
+      streakDaysUnit: document.getElementById('streak-days-unit'),
+      streakWeekRow: document.getElementById('streak-week-row'),
+
+      // Exam Countdown Modal
+      examModalBackdrop: document.getElementById('exam-modal-backdrop'),
+      examModalTitle: document.getElementById('exam-modal-title'),
+      examModalTargetLabel: document.getElementById('exam-modal-target-label'),
+      closeExamModalBtn: document.getElementById('close-exam-modal-btn'),
+      examFlipClock: document.getElementById('exam-flip-clock'),
+      examRemainingSummary: document.getElementById('exam-remaining-summary'),
+      examSettingsForm: document.getElementById('exam-settings-form'),
+      examNameInput: document.getElementById('exam-name-input'),
+      examDateTimeInput: document.getElementById('exam-datetime-input'),
+      examFormError: document.getElementById('exam-form-error'),
+      examResetBtn: document.getElementById('exam-reset-btn'),
+
+      // Focus Timer Overlay
+      focusOverlay: document.getElementById('focus-timer-overlay'),
+      focusDayLabel: document.getElementById('focus-day-label'),
+      focusTodaySummary: document.getElementById('focus-today-summary'),
+      focusSessionLabelDisplay: document.getElementById('focus-session-label-display'),
+      focusStreakCount: document.getElementById('focus-streak-count'),
+      focusSoundToggleBtn: document.getElementById('focus-sound-toggle-btn'),
+      focusSoundOnIcon: document.getElementById('focus-sound-on-icon'),
+      focusSoundOffIcon: document.getElementById('focus-sound-off-icon'),
+      focusCustomizeToggleBtn: document.getElementById('focus-customize-toggle-btn'),
+      closeFocusOverlayBtn: document.getElementById('close-focus-overlay-btn'),
+      focusOrb: document.getElementById('focus-orb'),
+      focusPhaseIndicator: document.getElementById('focus-phase-indicator'),
+      focusDigits: document.getElementById('focus-digits'),
+      focusResetBtn: document.getElementById('focus-reset-btn'),
+      focusPlayPauseBtn: document.getElementById('focus-play-pause-btn'),
+      focusIconPlay: document.getElementById('focus-icon-play'),
+      focusIconPause: document.getElementById('focus-icon-pause'),
+      focusMinimizeBtn: document.getElementById('focus-minimize-btn'),
+      focusCompletePanel: document.getElementById('focus-complete-panel'),
+      focusCompleteTitle: document.getElementById('focus-complete-title'),
+      focusCompleteSub: document.getElementById('focus-complete-sub'),
+      focusCompleteConfGroup: document.getElementById('focus-complete-conf-group'),
+      focusSaveLogBtn: document.getElementById('focus-save-log-btn'),
+      focusStartAnotherBtn: document.getElementById('focus-start-another-btn'),
+      focusCustomizePanel: document.getElementById('focus-customize-panel'),
+      focusSettingsForm: document.getElementById('focus-settings-form'),
+      focusCustomMinutes: document.getElementById('focus-custom-minutes'),
+      focusRoundsSelect: document.getElementById('focus-rounds-select'),
+      focusSubjectInput: document.getElementById('focus-subject-input'),
+      focusFormError: document.getElementById('focus-form-error'),
+      focusPresetBtns: document.querySelectorAll('.focus-preset-btn')
     };
 
     /* ---- Storage ---- */
@@ -596,8 +864,104 @@
           saveSessions();
           localStorage.setItem(STORAGE_KEYS.SEEDED, 'true');
         }
+
+        var rawExam = localStorage.getItem(STORAGE_KEYS.EXAM);
+        if (rawExam) {
+          var parsedExam = JSON.parse(rawExam);
+          if (
+            parsedExam &&
+            typeof parsedExam.name === 'string' &&
+            Number.isFinite(parseLocalDateTime(parsedExam.targetDateTime))
+          ) {
+            state.exam = parsedExam;
+          }
+        }
+        if (!state.exam) {
+          state.exam = createDefaultExam(todayStr);
+        }
+
+        var rawFocus = localStorage.getItem(STORAGE_KEYS.FOCUS);
+        if (rawFocus) {
+          var parsedFocus = JSON.parse(rawFocus);
+          if (parsedFocus && typeof parsedFocus === 'object') {
+            var dur = Number(parsedFocus.durationMinutes);
+            if (Number.isFinite(dur) && dur >= 1 && dur <= 240) {
+              state.focus.durationMinutes = Math.round(dur);
+            }
+            if (typeof parsedFocus.subject === 'string' && parsedFocus.subject.trim()) {
+              state.focus.subject = parsedFocus.subject.trim().slice(0, 60);
+            }
+            var rTotal = Number(parsedFocus.totalRounds);
+            if (Number.isInteger(rTotal) && rTotal >= 1 && rTotal <= 4) {
+              state.focus.totalRounds = rTotal;
+            }
+            var rCurr = Number(parsedFocus.currentRound);
+            if (Number.isInteger(rCurr) && rCurr >= 1 && rCurr <= state.focus.totalRounds) {
+              state.focus.currentRound = rCurr;
+            }
+            if (typeof parsedFocus.soundEnabled === 'boolean') {
+              state.focus.soundEnabled = parsedFocus.soundEnabled;
+            }
+            if (
+              parsedFocus.status === 'running' &&
+              Number.isFinite(parsedFocus.endTimeMs)
+            ) {
+              var rem = parsedFocus.endTimeMs - Date.now();
+              if (rem > 0) {
+                state.focus.status = 'running';
+                state.focus.endTimeMs = parsedFocus.endTimeMs;
+                state.focus.remainingMs = rem;
+              } else {
+                state.focus.status = 'completed';
+                state.focus.endTimeMs = null;
+                state.focus.remainingMs = 0;
+              }
+            } else if (
+              parsedFocus.status === 'paused' &&
+              Number.isFinite(parsedFocus.remainingMs) &&
+              parsedFocus.remainingMs > 0
+            ) {
+              state.focus.status = 'paused';
+              state.focus.remainingMs = parsedFocus.remainingMs;
+              state.focus.endTimeMs = null;
+            } else {
+              state.focus.status = 'idle';
+              state.focus.remainingMs = state.focus.durationMinutes * 60000;
+              state.focus.endTimeMs = null;
+            }
+          }
+        }
       } catch (err) {
         state.sessions = createSampleSessions(todayStr);
+        if (!state.exam) state.exam = createDefaultExam(todayStr);
+      }
+    }
+
+    function saveExam() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.EXAM, JSON.stringify(state.exam));
+      } catch (err) {
+        // Ignore
+      }
+    }
+
+    function saveFocusState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEYS.FOCUS,
+          JSON.stringify({
+            durationMinutes: state.focus.durationMinutes,
+            remainingMs: computeFocusRemainingMs(state.focus, Date.now()),
+            endTimeMs: state.focus.endTimeMs,
+            status: state.focus.status,
+            subject: state.focus.subject,
+            currentRound: state.focus.currentRound,
+            totalRounds: state.focus.totalRounds,
+            soundEnabled: state.focus.soundEnabled
+          })
+        );
+      } catch (err) {
+        // Ignore
       }
     }
 
@@ -676,6 +1040,7 @@
       var todayStr = formatLocalDate(new Date());
       var metrics = computeMetrics(state.sessions, state.weeklyGoal, todayStr);
       var alerts = computeSmartAlerts(state.sessions, state.weeklyGoal, todayStr);
+      var streak = computeStreak(state.sessions, todayStr);
 
       renderSampleButton();
       renderAlerts(alerts);
@@ -683,6 +1048,578 @@
       renderCharts(metrics);
       renderSubjectOptions();
       renderHistory(todayStr);
+      renderStreakCard(streak);
+      renderExamCard();
+      renderFocusUI(streak);
+    }
+
+    function syncOverlayScrollLock() {
+      var editOpen = !els.editModalBackdrop.classList.contains('hidden');
+      var examOpen = els.examModalBackdrop && !els.examModalBackdrop.classList.contains('hidden');
+      var focusOpen = els.focusOverlay && !els.focusOverlay.classList.contains('hidden');
+      document.body.classList.toggle('has-overlay-open', editOpen || examOpen || focusOpen);
+    }
+
+    /* ---- Streak Card Rendering ---- */
+    function renderStreakCard(streak) {
+      if (!els.streakCountValue || !els.streakWeekRow) return;
+      var count = streak.streakCount;
+      els.streakCountValue.textContent = String(count);
+      if (els.streakDaysUnit) {
+        els.streakDaysUnit.textContent = count === 1 ? 'DAY' : 'DAYS';
+      }
+      if (els.focusStreakCount) {
+        els.focusStreakCount.textContent = String(count);
+      }
+
+      els.streakWeekRow.innerHTML = '';
+      var svgNS = 'http://www.w3.org/2000/svg';
+
+      streak.weekDays.forEach(function (day) {
+        var col = document.createElement('div');
+        col.className = 'streak-day' + (day.isToday ? ' streak-day--today' : '');
+        col.setAttribute('role', 'listitem');
+        var statusDesc =
+          day.status === 'completed'
+            ? day.minutes + ' min logged'
+            : day.status === 'today-in-progress'
+              ? 'today in progress'
+              : day.status === 'upcoming'
+                ? 'upcoming'
+                : 'no study logged';
+        col.setAttribute('title', day.label + ' (' + day.date + '): ' + statusDesc);
+        col.setAttribute('aria-label', day.label + ', ' + statusDesc);
+
+        var dot = document.createElement('span');
+        dot.className = 'streak-dot';
+
+        if (day.status === 'completed') {
+          dot.classList.add('streak-dot--done');
+          var check = document.createElementNS(svgNS, 'svg');
+          check.setAttribute('width', '18');
+          check.setAttribute('height', '18');
+          check.setAttribute('viewBox', '0 0 24 24');
+          check.setAttribute('fill', 'none');
+          check.setAttribute('stroke', '#07160C');
+          check.setAttribute('stroke-width', '3');
+          check.setAttribute('stroke-linecap', 'round');
+          check.setAttribute('stroke-linejoin', 'round');
+          check.setAttribute('aria-hidden', 'true');
+          var path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('d', 'M5 13l4.5 4.5L19 7');
+          check.appendChild(path);
+          dot.appendChild(check);
+        } else if (day.status === 'today-in-progress') {
+          dot.classList.add('streak-dot--today');
+          var ring = document.createElementNS(svgNS, 'svg');
+          ring.setAttribute('class', 'streak-ring-svg');
+          ring.setAttribute('viewBox', '0 0 36 36');
+          ring.setAttribute('aria-hidden', 'true');
+
+          var track = document.createElementNS(svgNS, 'circle');
+          track.setAttribute('class', 'streak-ring-track');
+          track.setAttribute('cx', '18');
+          track.setAttribute('cy', '18');
+          track.setAttribute('r', '14.5');
+          track.setAttribute('fill', 'none');
+          track.setAttribute('stroke-width', '3');
+
+          var arc = document.createElementNS(svgNS, 'circle');
+          arc.setAttribute('class', 'streak-ring-arc');
+          arc.setAttribute('cx', '18');
+          arc.setAttribute('cy', '18');
+          arc.setAttribute('r', '14.5');
+          arc.setAttribute('fill', 'none');
+          arc.setAttribute('stroke-width', '3');
+          var circ = 2 * Math.PI * 14.5;
+          arc.setAttribute('stroke-dasharray', (circ * 0.62).toFixed(1) + ' ' + circ.toFixed(1));
+
+          ring.appendChild(track);
+          ring.appendChild(arc);
+          dot.appendChild(ring);
+        }
+
+        var label = document.createElement('span');
+        label.className = 'streak-day-label';
+        label.textContent = day.label;
+
+        col.appendChild(dot);
+        col.appendChild(label);
+        els.streakWeekRow.appendChild(col);
+      });
+    }
+
+    /* ---- Exam Countdown Logic ---- */
+    function renderExamCard() {
+      if (!els.examCardDays || !state.exam) return;
+      var targetMs = parseLocalDateTime(state.exam.targetDateTime);
+      var cd = computeExamCountdown(targetMs, Date.now());
+
+      if (cd.reached) {
+        els.examCardDays.textContent = 'Exam Day!';
+        els.examCardSub.textContent = 'Countdown reached';
+      } else if (cd.days === 0) {
+        els.examCardDays.textContent = cd.hours + 'h ' + pad2(cd.minutes) + 'm Left';
+        els.examCardSub.textContent = pad2(cd.seconds) + 's remaining';
+      } else {
+        els.examCardDays.textContent =
+          cd.days === 1 ? '1 Day Left' : cd.days + ' Days Left';
+        els.examCardSub.textContent =
+          cd.formatted.days + 'd ' + cd.formatted.hours + 'h remaining';
+      }
+      els.examCardName.textContent = state.exam.name;
+    }
+
+    function setFlipUnitValue(unitName, newStr, animate) {
+      if (!els.examFlipClock) return;
+      var unitEl = els.examFlipClock.querySelector('.flip-unit[data-unit="' + unitName + '"]');
+      if (!unitEl) return;
+      var cardEl = unitEl.querySelector('.flip-card');
+      if (!cardEl) return;
+
+      var staticTop = cardEl.querySelector('.flip-static-top .flip-digit');
+      var staticBottom = cardEl.querySelector('.flip-static-bottom .flip-digit');
+      var leafTop = cardEl.querySelector('.flip-leaf-top .flip-digit');
+      var leafBottom = cardEl.querySelector('.flip-leaf-bottom .flip-digit');
+
+      var prevStr = state.lastFlipValues[unitName];
+      if (prevStr === newStr && !animate) return;
+
+      if (!animate || prevStr === null || prevStr === newStr) {
+        staticTop.textContent = newStr;
+        staticBottom.textContent = newStr;
+        leafTop.textContent = newStr;
+        leafBottom.textContent = newStr;
+        cardEl.classList.remove('is-flipping');
+        state.lastFlipValues[unitName] = newStr;
+        return;
+      }
+
+      if (state.flipCleanupTimers[unitName]) {
+        clearTimeout(state.flipCleanupTimers[unitName]);
+      }
+
+      staticTop.textContent = newStr;
+      staticBottom.textContent = prevStr;
+      leafTop.textContent = prevStr;
+      leafBottom.textContent = newStr;
+
+      cardEl.classList.remove('is-flipping');
+      // Force reflow so animation reliably retriggers
+      void cardEl.offsetWidth;
+      cardEl.classList.add('is-flipping');
+      state.lastFlipValues[unitName] = newStr;
+
+      state.flipCleanupTimers[unitName] = setTimeout(function () {
+        staticBottom.textContent = newStr;
+        leafTop.textContent = newStr;
+        cardEl.classList.remove('is-flipping');
+      }, 520);
+    }
+
+    function formatExamTargetReadable(dateTimeStr) {
+      var ms = parseLocalDateTime(dateTimeStr);
+      if (!Number.isFinite(ms)) return '';
+      var dt = new Date(ms);
+      return dt.toLocaleString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function updateExamModalDisplay(animate) {
+      if (!state.exam || !els.examModalBackdrop) return;
+      var targetMs = parseLocalDateTime(state.exam.targetDateTime);
+      var cd = computeExamCountdown(targetMs, Date.now());
+
+      els.examModalTitle.textContent = state.exam.name;
+      els.examModalTargetLabel.textContent = formatExamTargetReadable(state.exam.targetDateTime);
+
+      setFlipUnitValue('days', cd.formatted.days, animate);
+      setFlipUnitValue('hours', cd.formatted.hours, animate);
+      setFlipUnitValue('minutes', cd.formatted.minutes, animate);
+      setFlipUnitValue('seconds', cd.formatted.seconds, animate);
+
+      if (cd.reached) {
+        els.examRemainingSummary.textContent =
+          'Target time reached for ' + state.exam.name + '. Best of luck!';
+      } else {
+        var dayWord = cd.days === 1 ? 'day' : 'days';
+        var hourWord = cd.hours === 1 ? 'hour' : 'hours';
+        els.examRemainingSummary.textContent =
+          cd.days +
+          ' ' +
+          dayWord +
+          ', ' +
+          cd.hours +
+          ' ' +
+          hourWord +
+          ' remaining until ' +
+          state.exam.name;
+      }
+
+      renderExamCard();
+    }
+
+    function openExamModal() {
+      if (!state.exam) state.exam = createDefaultExam(formatLocalDate(new Date()));
+      els.examNameInput.value = state.exam.name;
+      els.examDateTimeInput.value = state.exam.targetDateTime;
+      els.examFormError.textContent = '';
+      els.examFormError.classList.add('hidden');
+
+      state.lastFlipValues = { days: null, hours: null, minutes: null, seconds: null };
+      els.examModalBackdrop.classList.remove('hidden');
+      syncOverlayScrollLock();
+      updateExamModalDisplay(false);
+
+      if (state.examIntervalId) clearInterval(state.examIntervalId);
+      state.examIntervalId = setInterval(function () {
+        if (!els.examModalBackdrop.classList.contains('hidden')) {
+          updateExamModalDisplay(true);
+        }
+      }, 1000);
+    }
+
+    function closeExamModal() {
+      els.examModalBackdrop.classList.add('hidden');
+      if (state.examIntervalId) {
+        clearInterval(state.examIntervalId);
+        state.examIntervalId = null;
+      }
+      syncOverlayScrollLock();
+    }
+
+    function handleSaveExam(e) {
+      e.preventDefault();
+      var res = validateExamInput(els.examNameInput.value, els.examDateTimeInput.value);
+      if (!res.valid) {
+        els.examFormError.textContent = res.error;
+        els.examFormError.classList.remove('hidden');
+        return;
+      }
+      els.examFormError.textContent = '';
+      els.examFormError.classList.add('hidden');
+      state.exam = res.cleaned;
+      saveExam();
+      state.lastFlipValues = { days: null, hours: null, minutes: null, seconds: null };
+      updateExamModalDisplay(false);
+      showToast('Exam countdown updated');
+    }
+
+    function handleResetExam() {
+      state.exam = createDefaultExam(formatLocalDate(new Date()));
+      els.examNameInput.value = state.exam.name;
+      els.examDateTimeInput.value = state.exam.targetDateTime;
+      els.examFormError.textContent = '';
+      els.examFormError.classList.add('hidden');
+      saveExam();
+      state.lastFlipValues = { days: null, hours: null, minutes: null, seconds: null };
+      updateExamModalDisplay(false);
+      showToast('Exam countdown reset to default');
+    }
+
+    /* ---- Focus Timer Logic ---- */
+    function playFocusCompletionChime() {
+      if (!state.focus.soundEnabled) return;
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        var notes = [523.25, 659.25, 783.99];
+        var start = ctx.currentTime;
+        notes.forEach(function (freq, idx) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, start + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.16, start + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + idx * 0.16 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start + idx * 0.16);
+          osc.stop(start + idx * 0.16 + 0.6);
+        });
+      } catch (err) {
+        // Silently ignore audio errors
+      }
+    }
+
+    function startFocusTickLoop() {
+      if (state.focusIntervalId) clearInterval(state.focusIntervalId);
+      state.focusIntervalId = setInterval(function () {
+        if (state.focus.status !== 'running') {
+          clearInterval(state.focusIntervalId);
+          state.focusIntervalId = null;
+          return;
+        }
+        var remaining = computeFocusRemainingMs(state.focus, Date.now());
+        state.focus.remainingMs = remaining;
+        if (remaining <= 0) {
+          handleFocusComplete();
+        } else {
+          renderFocusClockDigits(remaining);
+        }
+      }, 250);
+    }
+
+    function stopFocusTickLoop() {
+      if (state.focusIntervalId) {
+        clearInterval(state.focusIntervalId);
+        state.focusIntervalId = null;
+      }
+    }
+
+    function renderFocusClockDigits(remainingMs) {
+      var clockStr = formatTimerClock(remainingMs);
+      if (els.focusDigits) els.focusDigits.textContent = clockStr;
+      if (els.focusCardTime) els.focusCardTime.textContent = clockStr;
+    }
+
+    function renderFocusUI(streakObj) {
+      if (!els.focusOverlay) return;
+      var streak = streakObj || computeStreak(state.sessions, formatLocalDate(new Date()));
+      var remaining = computeFocusRemainingMs(state.focus, Date.now());
+      renderFocusClockDigits(remaining);
+
+      var now = new Date();
+      els.focusDayLabel.textContent = now
+        .toLocaleDateString(undefined, { weekday: 'long' })
+        .toUpperCase();
+      els.focusTodaySummary.textContent =
+        formatMinutesHuman(streak.todayMinutes) + ' focused today';
+      els.focusSessionLabelDisplay.textContent = state.focus.subject || 'Deep Work';
+      els.focusStreakCount.textContent = String(streak.streakCount);
+
+      // Sound icon state
+      els.focusSoundOnIcon.classList.toggle('hidden', !state.focus.soundEnabled);
+      els.focusSoundOffIcon.classList.toggle('hidden', state.focus.soundEnabled);
+      els.focusSoundToggleBtn.classList.toggle('is-muted', !state.focus.soundEnabled);
+      els.focusSoundToggleBtn.setAttribute('aria-pressed', String(state.focus.soundEnabled));
+
+      // Phase label & orb state
+      var isRunning = state.focus.status === 'running';
+      var isPaused = state.focus.status === 'paused';
+      var isDone = state.focus.status === 'completed';
+
+      els.focusOrb.classList.toggle('is-running', isRunning);
+
+      if (isDone) {
+        els.focusPhaseIndicator.textContent = 'SESSION COMPLETE';
+      } else if (isPaused) {
+        els.focusPhaseIndicator.textContent =
+          'PAUSED · ' + state.focus.currentRound + ' OF ' + state.focus.totalRounds;
+      } else {
+        els.focusPhaseIndicator.textContent =
+          'FOCUS · ' + state.focus.currentRound + ' OF ' + state.focus.totalRounds;
+      }
+
+      // Play/pause button
+      els.focusIconPlay.classList.toggle('hidden', isRunning);
+      els.focusIconPause.classList.toggle('hidden', !isRunning);
+      els.focusPlayPauseBtn.setAttribute(
+        'aria-label',
+        isRunning ? 'Pause focus timer' : isPaused ? 'Resume focus timer' : 'Start focus timer'
+      );
+
+      // Dashboard card pill button
+      if (els.focusCardStartBtn) {
+        if (isRunning) {
+          els.focusCardStartBtn.textContent = 'Pause';
+          els.focusCardStartBtn.classList.add('is-running');
+        } else if (isPaused) {
+          els.focusCardStartBtn.textContent = 'Resume';
+          els.focusCardStartBtn.classList.remove('is-running');
+        } else if (isDone) {
+          els.focusCardStartBtn.textContent = 'Done';
+          els.focusCardStartBtn.classList.add('is-running');
+        } else {
+          els.focusCardStartBtn.textContent = 'Start';
+          els.focusCardStartBtn.classList.remove('is-running');
+        }
+      }
+
+      // Completion panel
+      if (isDone) {
+        els.focusCompletePanel.classList.remove('hidden');
+        els.focusCompleteTitle.textContent =
+          'Completed ' + state.focus.durationMinutes + 'm of ' + state.focus.subject + '!';
+        if (state.focus.completedSaved) {
+          els.focusSaveLogBtn.textContent = 'Saved to Study Logs';
+          els.focusSaveLogBtn.disabled = true;
+          els.focusCompleteSub.textContent = 'Added to your dashboard metrics and streak.';
+        } else {
+          els.focusSaveLogBtn.textContent =
+            'Save ' + state.focus.durationMinutes + ' min to Study Logs';
+          els.focusSaveLogBtn.disabled = false;
+          els.focusCompleteSub.textContent = 'Save this session directly to your Study Logs.';
+        }
+      } else {
+        els.focusCompletePanel.classList.add('hidden');
+      }
+
+      // Sync customization inputs when not actively typing
+      els.focusPresetBtns.forEach(function (btn) {
+        var mins = Number(btn.getAttribute('data-focus-minutes'));
+        btn.classList.toggle('is-active', mins === state.focus.durationMinutes);
+      });
+    }
+
+    function openFocusOverlay() {
+      els.focusCustomMinutes.value = String(state.focus.durationMinutes);
+      els.focusRoundsSelect.value = String(state.focus.totalRounds);
+      els.focusSubjectInput.value = state.focus.subject;
+      els.focusFormError.textContent = '';
+      els.focusFormError.classList.add('hidden');
+      els.focusOverlay.classList.remove('hidden');
+      syncOverlayScrollLock();
+      renderFocusUI();
+    }
+
+    function closeFocusOverlay() {
+      els.focusOverlay.classList.add('hidden');
+      syncOverlayScrollLock();
+      renderFocusUI();
+    }
+
+    function startOrResumeFocus() {
+      if (state.focus.status === 'running') return;
+      if (state.focus.status === 'completed' || state.focus.remainingMs <= 0) {
+        state.focus.remainingMs = state.focus.durationMinutes * 60000;
+        state.focus.completedSaved = false;
+      }
+      state.focus.status = 'running';
+      state.focus.endTimeMs = Date.now() + state.focus.remainingMs;
+      saveFocusState();
+      startFocusTickLoop();
+      renderFocusUI();
+    }
+
+    function pauseFocus() {
+      if (state.focus.status !== 'running') return;
+      state.focus.remainingMs = computeFocusRemainingMs(state.focus, Date.now());
+      state.focus.endTimeMs = null;
+      state.focus.status = 'paused';
+      stopFocusTickLoop();
+      saveFocusState();
+      renderFocusUI();
+    }
+
+    function resetFocus() {
+      stopFocusTickLoop();
+      state.focus.status = 'idle';
+      state.focus.endTimeMs = null;
+      state.focus.remainingMs = state.focus.durationMinutes * 60000;
+      state.focus.completedSaved = false;
+      saveFocusState();
+      renderFocusUI();
+    }
+
+    function handleFocusComplete() {
+      stopFocusTickLoop();
+      state.focus.status = 'completed';
+      state.focus.endTimeMs = null;
+      state.focus.remainingMs = 0;
+      state.focus.completedSaved = false;
+      saveFocusState();
+      playFocusCompletionChime();
+      renderFocusUI();
+
+      // Optional browser notification only if already granted
+      try {
+        if (
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted'
+        ) {
+          new Notification('Focus Session Complete', {
+            body:
+              'You completed ' +
+              state.focus.durationMinutes +
+              ' min of ' +
+              state.focus.subject +
+              '!'
+          });
+        }
+      } catch (err) {
+        // Ignore notification errors
+      }
+
+      if (els.focusOverlay.classList.contains('hidden')) {
+        showToast(
+          'Focus complete: ' + state.focus.durationMinutes + 'm ' + state.focus.subject,
+          'Open',
+          openFocusOverlay
+        );
+      }
+    }
+
+    function handleApplyFocusSettings(e) {
+      e.preventDefault();
+      var res = validateFocusInput(
+        els.focusCustomMinutes.value,
+        els.focusSubjectInput.value,
+        els.focusRoundsSelect.value
+      );
+      if (!res.valid) {
+        els.focusFormError.textContent = res.error;
+        els.focusFormError.classList.remove('hidden');
+        return;
+      }
+      els.focusFormError.textContent = '';
+      els.focusFormError.classList.add('hidden');
+
+      state.focus.durationMinutes = res.cleaned.minutes;
+      state.focus.subject = res.cleaned.subject;
+      state.focus.totalRounds = res.cleaned.totalRounds;
+      state.focus.currentRound = 1;
+      state.focus.remainingMs = res.cleaned.minutes * 60000;
+      state.focus.endTimeMs = Date.now() + state.focus.remainingMs;
+      state.focus.status = 'running';
+      state.focus.completedSaved = false;
+
+      saveFocusState();
+      startFocusTickLoop();
+      renderFocusUI();
+      showToast('Started ' + res.cleaned.minutes + 'm focus session');
+    }
+
+    function handleSaveFocusToLogs() {
+      if (state.focus.completedSaved) return;
+      var todayStr = formatLocalDate(new Date());
+      var newSession = {
+        id: 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        date: todayStr,
+        subject: state.focus.subject || 'Deep Work',
+        minutes: state.focus.durationMinutes,
+        confidence: state.focus.completeConfidence || 4,
+        isSample: false,
+        createdAt: Date.now()
+      };
+      state.sessions.push(newSession);
+      saveSessions();
+      state.focus.completedSaved = true;
+      renderAll();
+      showToast('Saved ' + newSession.minutes + 'm of ' + newSession.subject + ' to Study Logs');
+    }
+
+    function handleStartAnotherRound() {
+      if (state.focus.currentRound < state.focus.totalRounds) {
+        state.focus.currentRound += 1;
+      } else {
+        state.focus.currentRound = 1;
+      }
+      state.focus.remainingMs = state.focus.durationMinutes * 60000;
+      state.focus.endTimeMs = Date.now() + state.focus.remainingMs;
+      state.focus.status = 'running';
+      state.focus.completedSaved = false;
+      saveFocusState();
+      startFocusTickLoop();
+      renderFocusUI();
     }
 
     function renderSampleButton() {
@@ -1490,8 +2427,14 @@
       });
 
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !els.editModalBackdrop.classList.contains('hidden')) {
-          closeEditModal();
+        if (e.key === 'Escape') {
+          if (!els.editModalBackdrop.classList.contains('hidden')) {
+            closeEditModal();
+          } else if (els.examModalBackdrop && !els.examModalBackdrop.classList.contains('hidden')) {
+            closeExamModal();
+          } else if (els.focusOverlay && !els.focusOverlay.classList.contains('hidden')) {
+            closeFocusOverlay();
+          }
         }
       });
 
@@ -1500,6 +2443,133 @@
           setActiveTab(btn.getAttribute('data-tab'));
         });
       });
+
+      // Exam Countdown Card & Modal
+      if (els.examCountdownCard) {
+        els.examCountdownCard.addEventListener('click', openExamModal);
+        els.examCountdownCard.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openExamModal();
+          }
+        });
+      }
+      if (els.closeExamModalBtn) {
+        els.closeExamModalBtn.addEventListener('click', closeExamModal);
+      }
+      if (els.examModalBackdrop) {
+        els.examModalBackdrop.addEventListener('click', function (e) {
+          if (e.target === els.examModalBackdrop) closeExamModal();
+        });
+      }
+      if (els.examSettingsForm) {
+        els.examSettingsForm.addEventListener('submit', handleSaveExam);
+      }
+      if (els.examResetBtn) {
+        els.examResetBtn.addEventListener('click', handleResetExam);
+      }
+
+      // Focus Timer Card & Full-Screen Overlay
+      if (els.focusTimerCard) {
+        els.focusTimerCard.addEventListener('click', function (e) {
+          if (e.target.closest('#focus-card-start-btn')) return;
+          openFocusOverlay();
+        });
+        els.focusTimerCard.addEventListener('keydown', function (e) {
+          if (e.target.closest('#focus-card-start-btn')) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openFocusOverlay();
+          }
+        });
+      }
+      if (els.focusCardStartBtn) {
+        els.focusCardStartBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (state.focus.status === 'running') {
+            pauseFocus();
+          } else {
+            openFocusOverlay();
+            if (state.focus.status === 'idle' || state.focus.status === 'paused') {
+              startOrResumeFocus();
+            }
+          }
+        });
+      }
+      if (els.closeFocusOverlayBtn) {
+        els.closeFocusOverlayBtn.addEventListener('click', closeFocusOverlay);
+      }
+      if (els.focusMinimizeBtn) {
+        els.focusMinimizeBtn.addEventListener('click', closeFocusOverlay);
+      }
+      if (els.focusPlayPauseBtn) {
+        els.focusPlayPauseBtn.addEventListener('click', function () {
+          if (state.focus.status === 'running') {
+            pauseFocus();
+          } else {
+            startOrResumeFocus();
+          }
+        });
+      }
+      if (els.focusResetBtn) {
+        els.focusResetBtn.addEventListener('click', resetFocus);
+      }
+      if (els.focusSoundToggleBtn) {
+        els.focusSoundToggleBtn.addEventListener('click', function () {
+          state.focus.soundEnabled = !state.focus.soundEnabled;
+          saveFocusState();
+          renderFocusUI();
+        });
+      }
+      if (els.focusCustomizeToggleBtn) {
+        els.focusCustomizeToggleBtn.addEventListener('click', function () {
+          var isHidden = els.focusCustomizePanel.classList.contains('hidden');
+          els.focusCustomizePanel.classList.toggle('hidden', !isHidden);
+          els.focusCustomizeToggleBtn.setAttribute('aria-expanded', String(isHidden));
+          if (isHidden && typeof els.focusCustomizePanel.scrollIntoView === 'function') {
+            els.focusCustomizePanel.scrollIntoView({ behavior: 'smooth', block: 'end' });
+          }
+        });
+      }
+      if (els.focusPresetBtns) {
+        els.focusPresetBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mins = Number(btn.getAttribute('data-focus-minutes'));
+            els.focusCustomMinutes.value = String(mins);
+            els.focusPresetBtns.forEach(function (other) {
+              other.classList.toggle('is-active', other === btn);
+            });
+            if (state.focus.status === 'idle') {
+              state.focus.durationMinutes = mins;
+              state.focus.remainingMs = mins * 60000;
+              saveFocusState();
+              renderFocusUI();
+            }
+          });
+        });
+      }
+      if (els.focusSettingsForm) {
+        els.focusSettingsForm.addEventListener('submit', handleApplyFocusSettings);
+      }
+      if (els.focusCompleteConfGroup) {
+        els.focusCompleteConfGroup.addEventListener('click', function (e) {
+          var pill = e.target.closest('.focus-conf-pill');
+          if (!pill) return;
+          var val = Number(pill.getAttribute('data-conf'));
+          state.focus.completeConfidence = val;
+          els.focusCompleteConfGroup.querySelectorAll('.focus-conf-pill').forEach(function (p) {
+            var selected = Number(p.getAttribute('data-conf')) === val;
+            p.classList.toggle('is-selected', selected);
+            p.setAttribute('aria-checked', selected ? 'true' : 'false');
+          });
+        });
+      }
+      if (els.focusSaveLogBtn) {
+        els.focusSaveLogBtn.addEventListener('click', handleSaveFocusToLogs);
+      }
+      if (els.focusStartAnotherBtn) {
+        els.focusStartAnotherBtn.addEventListener('click', handleStartAnotherRound);
+      }
     }
 
     // Boot
@@ -1511,6 +2581,18 @@
     setActiveTab(state.activeTab);
     bindEvents();
     renderAll();
+
+    // Resume live Focus Timer loop if page reloaded while running
+    if (state.focus.status === 'running') {
+      startFocusTickLoop();
+    }
+
+    // Keep Exam Countdown card preview fresh every minute
+    setInterval(function () {
+      if (els.examModalBackdrop && els.examModalBackdrop.classList.contains('hidden')) {
+        renderExamCard();
+      }
+    }, 60000);
   }
 
   if (typeof document !== 'undefined') {
@@ -1535,7 +2617,15 @@
       sortSessionsNewestFirst: sortSessionsNewestFirst,
       computeMetrics: computeMetrics,
       computeSmartAlerts: computeSmartAlerts,
-      filterSessions: filterSessions
+      filterSessions: filterSessions,
+      computeStreak: computeStreak,
+      createDefaultExam: createDefaultExam,
+      parseLocalDateTime: parseLocalDateTime,
+      validateExamInput: validateExamInput,
+      computeExamCountdown: computeExamCountdown,
+      formatTimerClock: formatTimerClock,
+      computeFocusRemainingMs: computeFocusRemainingMs,
+      validateFocusInput: validateFocusInput
     };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

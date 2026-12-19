@@ -151,3 +151,84 @@ test('filterSessions sorts newest-first and filters by subject, date range, and 
   );
   assert.equal(byCustom.length, 2);
 });
+
+test('computeStreak calculates consecutive days and Mon-Sun states accurately', () => {
+  // Sample data on 2026-12-10 (Thu): logs on -4 (Sun prev), -2 (Tue), -1 (Wed), 0 (Thu)
+  const samples = app.createSampleSessions(TODAY);
+  const streak = app.computeStreak(samples, TODAY);
+  assert.equal(streak.streakCount, 3);
+  assert.equal(streak.todayCompleted, true);
+  assert.equal(streak.todayMinutes, 105);
+  assert.equal(streak.weekDays.length, 7);
+  assert.equal(streak.weekDays[0].label, 'Mon');
+  assert.equal(streak.weekDays[6].label, 'Sun');
+
+  // Mon (2026-12-07) missed, Tue-Thu completed, Fri-Sun upcoming
+  assert.equal(streak.weekDays[0].status, 'missed');
+  assert.equal(streak.weekDays[1].status, 'completed');
+  assert.equal(streak.weekDays[2].status, 'completed');
+  assert.equal(streak.weekDays[3].status, 'completed');
+  assert.equal(streak.weekDays[4].status, 'upcoming');
+
+  // When today has no log yet, yesterday's streak stays alive and today is in-progress
+  const withoutToday = samples.filter((s) => s.date !== TODAY);
+  const s2 = app.computeStreak(withoutToday, TODAY);
+  assert.equal(s2.streakCount, 2);
+  assert.equal(s2.todayCompleted, false);
+  assert.equal(s2.weekDays[3].status, 'today-in-progress');
+
+  // Empty logs -> streak 0, today in-progress
+  const empty = app.computeStreak([], TODAY);
+  assert.equal(empty.streakCount, 0);
+  assert.equal(empty.weekDays[3].status, 'today-in-progress');
+});
+
+test('exam countdown helpers validate input and compute DHMS cleanly', () => {
+  const def = app.createDefaultExam(TODAY);
+  assert.equal(def.name, 'Board Exams');
+  assert.equal(def.targetDateTime, '2026-12-24T09:00');
+
+  assert.equal(app.validateExamInput('', '2026-12-24T09:00').valid, false);
+  assert.equal(app.validateExamInput('Finals', 'invalid-date').valid, false);
+  const valid = app.validateExamInput('  Physics Final  ', '2026-12-24T09:30');
+  assert.equal(valid.valid, true);
+  assert.equal(valid.cleaned.name, 'Physics Final');
+
+  const nowMs = app.parseLocalDateTime('2026-12-20T12:00:00');
+  const targetMs = app.parseLocalDateTime('2026-12-24T06:45:27');
+  const cd = app.computeExamCountdown(targetMs, nowMs);
+  assert.equal(cd.reached, false);
+  assert.equal(cd.formatted.days, '03');
+  assert.equal(cd.formatted.hours, '18');
+  assert.equal(cd.formatted.minutes, '45');
+  assert.equal(cd.formatted.seconds, '27');
+
+  const reached = app.computeExamCountdown(nowMs - 5000, nowMs);
+  assert.equal(reached.reached, true);
+  assert.equal(reached.formatted.days, '00');
+  assert.equal(reached.formatted.seconds, '00');
+});
+
+test('focus timer helpers format clock, validate inputs, and compute delta remaining time', () => {
+  assert.equal(app.formatTimerClock(25 * 60000), '25:00');
+  assert.equal(app.formatTimerClock(24 * 60000 + 45200), '24:46');
+  assert.equal(app.formatTimerClock(0), '00:00');
+
+  assert.equal(app.validateFocusInput('0', 'Math', 2).valid, false);
+  assert.equal(app.validateFocusInput('241', 'Math', 2).valid, false);
+  assert.equal(app.validateFocusInput('12.5', 'Math', 2).valid, false);
+  const ok = app.validateFocusInput('45', '  Algorithms  ', 3);
+  assert.equal(ok.valid, true);
+  assert.deepEqual(ok.cleaned, {
+    minutes: 45,
+    subject: 'Algorithms',
+    totalRounds: 3
+  });
+
+  const running = { status: 'running', endTimeMs: 100000, remainingMs: 99999 };
+  assert.equal(app.computeFocusRemainingMs(running, 75000), 25000);
+  assert.equal(app.computeFocusRemainingMs(running, 120000), 0);
+
+  const paused = { status: 'paused', endTimeMs: null, remainingMs: 42000 };
+  assert.equal(app.computeFocusRemainingMs(paused, 999999), 42000);
+});

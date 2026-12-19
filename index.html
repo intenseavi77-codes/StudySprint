@@ -115,6 +115,119 @@
         aria-labelledby="tab-btn-dashboard"
         aria-label="Study Metrics Overview"
       >
+        <!-- Quick Tools Row: Exam Countdown & Focus Timer -->
+        <div class="quick-tools-row" role="group" aria-label="Study tools">
+          <!-- Exam Countdown Card -->
+          <div
+            id="exam-countdown-card"
+            class="tool-card tool-card--exam"
+            role="button"
+            tabindex="0"
+            aria-haspopup="dialog"
+            aria-controls="exam-modal-backdrop"
+            aria-label="Open Exam Countdown flip timer"
+          >
+            <div class="tool-card-media" aria-hidden="true">
+              <img
+                src="assets/alarm-clock.jpg"
+                alt=""
+                class="tool-card-img tool-card-img--clock"
+              />
+            </div>
+            <div class="tool-card-body">
+              <span class="tool-card-title">Exam Countdown</span>
+              <span id="exam-card-days" class="tool-card-highlight">14 Days Left</span>
+              <span id="exam-card-sub" class="tool-card-sub">14d 00h remaining</span>
+              <span id="exam-card-name" class="tool-card-meta">Board Exams</span>
+            </div>
+          </div>
+
+          <!-- Focus Timer Card -->
+          <div
+            id="focus-timer-card"
+            class="tool-card tool-card--focus"
+            role="button"
+            tabindex="0"
+            aria-haspopup="dialog"
+            aria-controls="focus-timer-overlay"
+            aria-label="Open Focus Timer"
+          >
+            <div class="tool-card-media" aria-hidden="true">
+              <img
+                src="assets/hourglass.jpg"
+                alt=""
+                class="tool-card-img tool-card-img--hourglass"
+              />
+            </div>
+            <div class="tool-card-body">
+              <span class="tool-card-title">Focus Timer</span>
+              <span id="focus-card-time" class="tool-card-highlight tool-card-time">25:00</span>
+              <button
+                type="button"
+                id="focus-card-start-btn"
+                class="tool-card-pill"
+              >
+                Start
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Streak Card -->
+        <article
+          id="streak-card"
+          class="card streak-card"
+          aria-label="Study streak tracker"
+        >
+          <div class="streak-top-row">
+            <div class="streak-left">
+              <div class="streak-flame-wrap" aria-hidden="true">
+                <svg class="streak-flame-svg" width="44" height="44" viewBox="0 0 48 48" fill="none">
+                  <defs>
+                    <linearGradient id="streakFlameGrad" x1="24" y1="6" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FF5E7E" />
+                      <stop offset="55%" stop-color="#FF2E63" />
+                      <stop offset="100%" stop-color="#E11D48" />
+                    </linearGradient>
+                    <radialGradient id="streakFlameCore" cx="50%" cy="68%" r="48%">
+                      <stop offset="0%" stop-color="#FFFFFF" />
+                      <stop offset="65%" stop-color="#FFE4EA" />
+                      <stop offset="100%" stop-color="#FF8AA3" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <path
+                    d="M25.6 5.5C25.9 11.2 21.8 14.7 19.3 17.5C18.4 15.8 18.2 14.1 18.4 12.6C13.6 16.4 10 21.9 10 28.2C10 35.8 16.3 42 24 42C31.7 42 38 35.8 38 28.2C38 20.4 32.8 13.7 28.8 10.1C27.5 8.9 26.5 7.4 25.6 5.5Z"
+                    fill="url(#streakFlameGrad)"
+                  />
+                  <path
+                    d="M24 25C21.2 28.2 18.6 30.8 18.6 34.4C18.6 37.5 21 39.8 24 39.8C27 39.8 29.4 37.5 29.4 34.4C29.4 30.8 26.8 28.2 24 25Z"
+                    fill="url(#streakFlameCore)"
+                  />
+                </svg>
+              </div>
+              <div class="streak-stat-stack">
+                <span class="streak-eyebrow">STREAK</span>
+                <div class="streak-value-row">
+                  <span id="streak-count-value" class="streak-count">0</span>
+                  <span id="streak-days-unit" class="streak-unit">DAYS</span>
+                </div>
+              </div>
+            </div>
+            <div class="streak-steps-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11.5 5.5c2.2 0 3.7 2.4 3.5 5.8-.2 2.9-1.2 5-3.2 5s-3.3-2.1-3.5-5c-.2-3.4 1-5.8 3.2-5.8z" />
+                <path d="M9.4 19.2c0-1.3 1-2.2 2.4-2.2s2.4.9 2.4 2.2-.9 2.4-2.4 2.4-2.4-1.1-2.4-2.4z" />
+                <path d="M24.2 12.2c2.2 0 3.5 2.4 3.3 5.8-.2 2.9-1.2 5-3.2 5s-3.3-2.1-3.5-5c-.2-3.4 1.2-5.8 3.4-5.8z" />
+                <path d="M22.1 25.9c0-1.3 1-2.2 2.4-2.2s2.4.9 2.4 2.2-.9 2.4-2.4 2.4-2.4-1.1-2.4-2.4z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="streak-divider" aria-hidden="true"></div>
+
+          <div id="streak-week-row" class="streak-week-row" role="list" aria-label="Monday to Sunday study progress"></div>
+        </article>
+
         <!-- Study Time per Subject Chart Card -->
         <article class="card chart-card">
           <div class="card-header-row">
@@ -631,6 +744,347 @@
       </form>
     </div>
   </div>
+
+  <!-- Exam Countdown Flip-Timer Modal -->
+  <div
+    id="exam-modal-backdrop"
+    class="modal-backdrop exam-modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="exam-modal-title"
+  >
+    <div class="modal-card exam-modal-card">
+      <div class="card-header-row exam-modal-header">
+        <div class="exam-title-group">
+          <span class="card-eyebrow">Exam Countdown</span>
+          <h2 id="exam-modal-title" class="card-title">Board Exams</h2>
+          <p id="exam-modal-target-label" class="exam-target-label"></p>
+        </div>
+        <button
+          type="button"
+          id="close-exam-modal-btn"
+          class="btn-icon"
+          aria-label="Close exam countdown"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Flip Clock Display -->
+      <div class="flip-clock-stage" aria-live="polite" aria-atomic="true">
+        <div class="flip-clock-grid" id="exam-flip-clock">
+          <div class="flip-unit" data-unit="days">
+            <div class="flip-card">
+              <div class="flip-static-top"><span class="flip-digit">00</span></div>
+              <div class="flip-static-bottom"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-top"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-bottom"><span class="flip-digit">00</span></div>
+              <span class="flip-hinge flip-hinge--left" aria-hidden="true"></span>
+              <span class="flip-hinge flip-hinge--right" aria-hidden="true"></span>
+              <span class="flip-seam" aria-hidden="true"></span>
+            </div>
+            <span class="flip-label">DAYS</span>
+          </div>
+
+          <div class="flip-unit" data-unit="hours">
+            <div class="flip-card">
+              <div class="flip-static-top"><span class="flip-digit">00</span></div>
+              <div class="flip-static-bottom"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-top"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-bottom"><span class="flip-digit">00</span></div>
+              <span class="flip-hinge flip-hinge--left" aria-hidden="true"></span>
+              <span class="flip-hinge flip-hinge--right" aria-hidden="true"></span>
+              <span class="flip-seam" aria-hidden="true"></span>
+            </div>
+            <span class="flip-label">HOURS</span>
+          </div>
+
+          <div class="flip-unit" data-unit="minutes">
+            <div class="flip-card">
+              <div class="flip-static-top"><span class="flip-digit">00</span></div>
+              <div class="flip-static-bottom"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-top"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-bottom"><span class="flip-digit">00</span></div>
+              <span class="flip-hinge flip-hinge--left" aria-hidden="true"></span>
+              <span class="flip-hinge flip-hinge--right" aria-hidden="true"></span>
+              <span class="flip-seam" aria-hidden="true"></span>
+            </div>
+            <span class="flip-label">MINUTES</span>
+          </div>
+
+          <div class="flip-unit" data-unit="seconds">
+            <div class="flip-card">
+              <div class="flip-static-top"><span class="flip-digit">00</span></div>
+              <div class="flip-static-bottom"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-top"><span class="flip-digit">00</span></div>
+              <div class="flip-leaf-bottom"><span class="flip-digit">00</span></div>
+              <span class="flip-hinge flip-hinge--left" aria-hidden="true"></span>
+              <span class="flip-hinge flip-hinge--right" aria-hidden="true"></span>
+              <span class="flip-seam" aria-hidden="true"></span>
+            </div>
+            <span class="flip-label">SECONDS</span>
+          </div>
+        </div>
+        <p id="exam-remaining-summary" class="exam-remaining-summary">
+          Calculating remaining time...
+        </p>
+      </div>
+
+      <!-- Exam Customization Form -->
+      <form id="exam-settings-form" class="exam-settings-form" novalidate>
+        <div class="exam-settings-heading">
+          <span class="card-eyebrow">Customize Countdown</span>
+        </div>
+
+        <div class="form-field">
+          <label for="exam-name-input" class="field-label">Exam Name</label>
+          <input
+            id="exam-name-input"
+            type="text"
+            class="input"
+            maxlength="60"
+            placeholder="e.g. Board Exams 2027"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="exam-datetime-input" class="field-label">Target Date &amp; Time</label>
+          <input
+            id="exam-datetime-input"
+            type="datetime-local"
+            class="input"
+            required
+          />
+        </div>
+
+        <p id="exam-form-error" class="inline-error hidden" role="alert"></p>
+
+        <div class="modal-actions exam-modal-actions">
+          <button type="button" id="exam-reset-btn" class="btn btn-outline">Reset Default</button>
+          <button type="submit" class="btn btn-primary">Save Countdown</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Focus Timer Full-Screen Ambient Overlay -->
+  <section
+    id="focus-timer-overlay"
+    class="focus-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="focus-session-label-display"
+  >
+    <div class="focus-bg-glow" aria-hidden="true"></div>
+
+    <div class="focus-overlay-inner">
+      <!-- Top Bar -->
+      <header class="focus-topbar">
+        <div class="focus-topbar-left">
+          <span id="focus-day-label" class="focus-day-eyebrow">TODAY</span>
+          <span id="focus-today-summary" class="focus-today-summary">0m focused today</span>
+          <h2 id="focus-session-label-display" class="focus-session-heading">Deep Work</h2>
+        </div>
+
+        <div class="focus-topbar-pill" role="group" aria-label="Focus timer options">
+          <span class="focus-pill-streak" title="Current study streak">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#3CE37E" aria-hidden="true">
+              <path d="M12.8 2.4c.2 3.1-2.1 5-3.4 6.5-.5-.9-.6-1.9-.5-2.7-2.6 2-4.6 5-4.6 8.5 0 4.2 3.5 7.5 7.7 7.5s7.7-3.3 7.7-7.5c0-4.3-2.9-7.9-5.1-9.9-.7-.7-1.3-1.4-1.8-2.4z" />
+            </svg>
+            <span id="focus-streak-count">0</span>
+          </span>
+          <button
+            type="button"
+            id="focus-sound-toggle-btn"
+            class="focus-pill-icon-btn"
+            aria-label="Toggle completion sound"
+            aria-pressed="true"
+            title="Toggle completion sound"
+          >
+            <svg id="focus-sound-on-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <svg id="focus-sound-off-icon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+              <line x1="3" y1="3" x2="21" y2="21"></line>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="focus-customize-toggle-btn"
+            class="focus-pill-icon-btn"
+            aria-label="Toggle timer settings"
+            aria-expanded="true"
+            aria-controls="focus-customize-panel"
+            title="Timer settings"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="close-focus-overlay-btn"
+            class="focus-pill-icon-btn"
+            aria-label="Return to Dashboard"
+            title="Close focus view"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Glowing Orb & Countdown Stage -->
+      <div class="focus-stage">
+        <div class="focus-orb" id="focus-orb" aria-hidden="true"></div>
+        <span id="focus-phase-indicator" class="focus-phase-label">FOCUS · 1 OF 2</span>
+        <div id="focus-digits" class="focus-digits" role="timer" aria-live="off">25:00</div>
+
+        <div class="focus-controls" role="group" aria-label="Timer playback controls">
+          <button
+            type="button"
+            id="focus-reset-btn"
+            class="focus-ctrl-btn"
+            aria-label="Reset timer"
+            title="Reset timer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="focus-play-pause-btn"
+            class="focus-ctrl-btn focus-ctrl-btn--primary"
+            aria-label="Start focus timer"
+            title="Start / Pause"
+          >
+            <svg id="focus-icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v14l11-7-11-7z"></path>
+            </svg>
+            <svg id="focus-icon-pause" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="focus-minimize-btn"
+            class="focus-ctrl-btn"
+            aria-label="Minimize to Dashboard"
+            title="Minimize to Dashboard"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+              <rect x="11" y="11" width="7" height="5" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Completion Action Panel -->
+        <div id="focus-complete-panel" class="focus-complete-panel hidden" role="status" aria-live="polite">
+          <p id="focus-complete-title" class="focus-complete-title">Focus session complete!</p>
+          <p id="focus-complete-sub" class="focus-complete-sub">Save this session directly to your Study Logs.</p>
+          <div class="focus-complete-conf">
+            <span class="focus-conf-label">Confidence:</span>
+            <div id="focus-complete-conf-group" class="focus-conf-pills" role="radiogroup" aria-label="Confidence rating">
+              <button type="button" class="focus-conf-pill" data-conf="1" role="radio" aria-checked="false">1</button>
+              <button type="button" class="focus-conf-pill" data-conf="2" role="radio" aria-checked="false">2</button>
+              <button type="button" class="focus-conf-pill" data-conf="3" role="radio" aria-checked="false">3</button>
+              <button type="button" class="focus-conf-pill is-selected" data-conf="4" role="radio" aria-checked="true">4</button>
+              <button type="button" class="focus-conf-pill" data-conf="5" role="radio" aria-checked="false">5</button>
+            </div>
+          </div>
+          <div class="focus-complete-actions">
+            <button type="button" id="focus-save-log-btn" class="btn btn-primary">
+              Save 25 min to Study Logs
+            </button>
+            <button type="button" id="focus-start-another-btn" class="btn focus-btn-ghost">
+              Start Another
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Focus Customization Panel -->
+      <div id="focus-customize-panel" class="focus-customize-panel">
+        <div class="focus-customize-head">
+          <span class="focus-customize-title">Session Setup</span>
+          <span class="focus-customize-hint">Customize duration &amp; subject</span>
+        </div>
+
+        <div class="focus-presets-row" role="group" aria-label="Focus duration presets">
+          <button type="button" class="focus-preset-btn" data-focus-minutes="15">15m</button>
+          <button type="button" class="focus-preset-btn is-active" data-focus-minutes="25">25m</button>
+          <button type="button" class="focus-preset-btn" data-focus-minutes="45">45m</button>
+          <button type="button" class="focus-preset-btn" data-focus-minutes="60">60m</button>
+          <button type="button" class="focus-preset-btn" data-focus-minutes="90">90m</button>
+        </div>
+
+        <form id="focus-settings-form" class="focus-settings-form" novalidate>
+          <div class="focus-form-grid">
+            <div class="form-field">
+              <label for="focus-custom-minutes" class="focus-field-label">Minutes</label>
+              <input
+                id="focus-custom-minutes"
+                type="number"
+                min="1"
+                max="240"
+                step="1"
+                inputmode="numeric"
+                class="input focus-input"
+                value="25"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="focus-rounds-select" class="focus-field-label">Sessions</label>
+              <select id="focus-rounds-select" class="input focus-input select-input">
+                <option value="1">1 session</option>
+                <option value="2" selected>2 sessions</option>
+                <option value="3">3 sessions</option>
+                <option value="4">4 sessions</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="focus-subject-input" class="focus-field-label">Subject / Session Label</label>
+            <input
+              id="focus-subject-input"
+              type="text"
+              class="input focus-input"
+              list="subject-suggestions"
+              maxlength="60"
+              placeholder="e.g. Mathematics — Deep Work"
+              value="Deep Work"
+            />
+          </div>
+
+          <p id="focus-form-error" class="inline-error hidden" role="alert"></p>
+
+          <div class="focus-apply-row">
+            <button type="submit" id="focus-apply-btn" class="btn btn-primary btn-full">
+              Set &amp; Start Focus Session
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
 
   <!-- Toast Banner -->
   <div id="toast-container" class="toast-container hidden" role="status" aria-live="polite">
