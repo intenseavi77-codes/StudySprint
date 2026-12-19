@@ -1,3 +1,3 @@
 # StudySprint — Smart Study Planner
 
-**Live App:** [Open StudySprint](https://antigravity.luch.dev/site/b93ce443-f1de-4d38-a448-d750269188b5/20a8d32ad9518f3fea06c223/)
+**Live App:** [Open StudySprint](https://antigravity.luch.dev/site/gh/5bbc2e48-cf44-47f0-aa12-ffdc717aa314/intenseavi77-codes/StudySprint/52653c7769b212f6c69d84de/)
