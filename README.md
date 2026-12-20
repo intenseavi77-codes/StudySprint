@@ -5,4 +5,4 @@
 ### App Screenshots
 **Screenshots:** [View Screenshots](https://evident-coffee-lwm6k32n.edgeone.dev/)
 
-AI Tools & Resources: Mobile IDE for Antigravity, Gemini, Instagram Edits, Background Remover, Pinterest(for UI prototypes)
+**AI Tools & Resources:** Mobile IDE for Antigravity, Gemini, Instagram Edits, Background Remover, Pinterest(for UI prototypes)
